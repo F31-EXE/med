@@ -5,7 +5,7 @@ import { dateRange, dayLabel, formatLabels, lines, modeLabels, num, paragraphs, 
 import { sanitizeRichText } from "../../lib/richText.js";
 import { CoverIllustration, Icon } from "../icons.js";
 import { titleOf, type View } from "../render.js";
-import { bg, ConsentCheck, Crumbs, crumbsLd, DocItem, EventCard, Field, PartnerTile, Stats } from "../ui.js";
+import { bg, ConsentCheck, Crumbs, crumbsLd, DocItem, EventCard, Field, OrganizerTile, PartnerTile, Stats } from "../ui.js";
 
 type Ev = PublicEvent["event"];
 
@@ -527,7 +527,7 @@ export async function eventView(ctx: SiteCtx, slug: string): Promise<View | null
                   {e.organizerList.length ? (
                     <div className="partners">
                       {e.organizerList.map((o, i) => (
-                        <PartnerTile key={i} p={{ name: o.name, url: o.url, logoThumbUrl: o.logoThumbUrl }} caption />
+                        <OrganizerTile key={i} o={o} />
                       ))}
                     </div>
                   ) : (
@@ -696,7 +696,7 @@ export async function eventView(ctx: SiteCtx, slug: string): Promise<View | null
                 <div className="gallery" style={{ marginTop: 28 }}>
                   {e.results.images.map((im, i) => (
                     <figure key={i}>
-                      <a href={im.url} target="_blank" style={{ backgroundImage: `url("${im.thumbUrl}")` }} aria-label={im.caption ?? `Фото ${i + 1}`} />
+                      <a href={im.url} target="_blank" data-zoom style={{ backgroundImage: `url("${im.thumbUrl}")` }} aria-label={im.caption ?? `Фото ${i + 1}`} />
                       {im.caption ? <figcaption>{im.caption}</figcaption> : null}
                     </figure>
                   ))}

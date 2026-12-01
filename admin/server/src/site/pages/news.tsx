@@ -118,7 +118,7 @@ export async function newsItemView(ctx: SiteCtx, slug: string): Promise<View | n
               <div className="gallery" style={{ marginTop: 28 }}>
                 {n.images.map((im, i) => (
                   <figure key={im.id}>
-                    <a href={im.url} target="_blank" style={{ backgroundImage: `url("${im.thumbUrl}")` }} aria-label={im.caption ?? `Фото ${i + 1}`} />
+                    <a href={im.url} target="_blank" data-zoom style={{ backgroundImage: `url("${im.thumbUrl}")` }} aria-label={im.caption ?? `Фото ${i + 1}`} />
                     {im.caption ? <figcaption>{im.caption}</figcaption> : null}
                   </figure>
                 ))}

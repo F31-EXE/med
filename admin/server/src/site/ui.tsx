@@ -181,6 +181,25 @@ export function PartnerTile({ p, caption }: { p: PartnerData; caption?: boolean 
   );
 }
 
+export function OrganizerTile({ o }: { o: { name: string; url: string | null; logoUrl: string | null; logoThumbUrl: string | null } }) {
+  const name = o.url ? (
+    <a href={o.url} target="_blank" rel="noopener">
+      {o.name}
+    </a>
+  ) : (
+    <span>{o.name}</span>
+  );
+  if (!o.logoThumbUrl) return <div className="partner org-tile">{name}</div>;
+  return (
+    <div className="partner org-tile">
+      <a className="org-ph" href={o.logoUrl ?? o.logoThumbUrl} data-zoom aria-label={`${o.name} — открыть фото`}>
+        <img src={o.logoThumbUrl} alt={o.name} loading="lazy" />
+      </a>
+      {name}
+    </div>
+  );
+}
+
 export function Stats({ items }: { items: { value: string; label: string }[] }) {
   if (!items.length) return null;
   return (

@@ -356,3 +356,31 @@
     });
   });
 })();
+(function () {
+  // Просмотр фото поверх страницы: ссылки с data-zoom (организаторы, галереи)
+  document.addEventListener("click", function (e) {
+    if (e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    var a = e.target.closest && e.target.closest("a[data-zoom]");
+    if (!a) return;
+    e.preventDefault();
+    var box = document.createElement("div");
+    box.className = "zoom";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("aria-modal", "true");
+    var img = document.createElement("img");
+    img.src = a.getAttribute("href");
+    img.alt = a.getAttribute("aria-label") || "";
+    var x = document.createElement("button");
+    x.type = "button";
+    x.setAttribute("aria-label", "Закрыть");
+    x.textContent = "×";
+    box.appendChild(img);
+    box.appendChild(x);
+    function close() { box.remove(); document.removeEventListener("keydown", key); a.focus(); }
+    function key(ev) { if (ev.key === "Escape") close(); }
+    box.addEventListener("click", close);
+    document.addEventListener("keydown", key);
+    document.body.appendChild(box);
+    x.focus();
+  });
+})();
