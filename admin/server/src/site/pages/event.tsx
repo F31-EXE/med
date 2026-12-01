@@ -422,7 +422,7 @@ export async function eventView(ctx: SiteCtx, slug: string): Promise<View | null
                   {e.isPast ? <span className="chip chip-muted">Завершено</span> : r.open ? <span className="chip chip-mint">Регистрация открыта</span> : null}
                 </div>
                 <h1>{e.title}</h1>
-                {e.subtitle ? <p className="sub">{e.subtitle}</p> : null}
+                {e.subtitle && norm(e.subtitle) !== norm(e.title) ? <p className="sub">{e.subtitle}</p> : null}
               </div>
               <div className="ev-meta">
                 <div className="meta3">
@@ -829,4 +829,8 @@ export async function eventView(ctx: SiteCtx, slug: string): Promise<View | null
       </>
     ),
   };
+}
+
+function norm(s: string) {
+  return s.toLowerCase().replace(/[«»"“”\s.,—–-]+/g, "");
 }
