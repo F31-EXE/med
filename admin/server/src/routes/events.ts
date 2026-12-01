@@ -8,6 +8,7 @@ import { requireRole } from "../middleware/auth.js";
 import { HttpError } from "../middleware/error.js";
 import type { Prisma } from "../generated/prisma/client.js";
 import { imageUrlSchema } from "../lib/storage.js";
+import { richText } from "../lib/richText.js";
 
 export const eventsRouter = Router();
 
@@ -60,12 +61,12 @@ const eventSchema = z
     directionIds: z.array(z.string()).max(10).default([]),
     nmoPoints: int(0, 100),
     expectedParticipants: int(0, 1_000_000),
-    description: text(20000),
+    description: richText(20000),
     keyFacts: z
       .array(z.object({ value: z.string().trim().min(1).max(30), label: z.string().trim().min(1).max(100) }))
       .max(8)
       .default([]),
-    organizers: text(2000),
+    organizers: richText(5000),
     venueName: text(200),
     venueAddress: text(300),
     venueHowToGet: text(2000),

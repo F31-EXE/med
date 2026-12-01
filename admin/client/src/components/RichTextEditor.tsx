@@ -2,20 +2,28 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Placeholder } from "@tiptap/extensions";
-import { Button, Input, Popover, Tooltip } from "antd";
+import Image from "@tiptap/extension-image";
+import { App, Button, Input, Popover, Tooltip } from "antd";
 import {
   BoldOutlined,
   ClearOutlined,
   ItalicOutlined,
   LinkOutlined,
+  LoadingOutlined,
   OrderedListOutlined,
+  PaperClipOutlined,
+  PictureOutlined,
   RedoOutlined,
   StrikethroughOutlined,
   UnderlineOutlined,
   UndoOutlined,
   UnorderedListOutlined,
 } from "@ant-design/icons";
+import { uploadFile, uploadImage } from "../api/uploads";
 import "./RichTextEditor.css";
+
+const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif", "image/tiff"];
+const FILE_ACCEPT = ".pdf,.doc,.docx,.xls,.xlsx";
 
 type Props = {
   value?: string | null;
@@ -23,6 +31,8 @@ type Props = {
   placeholder?: string;
   disabled?: boolean;
   maxChars?: number;
+  uploads?: boolean;
+  minHeight?: number;
 };
 
 const HEADINGS = [1, 2, 3, 4, 5, 6] as const;
@@ -31,7 +41,7 @@ const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;")
 
 export function toEditorHtml(value: string | null | undefined) {
   if (!value) return "";
-  if (/<(p|h[1-6]|ul|ol|blockquote|br|strong|em|u|s|a)\b/i.test(value)) return value;
+  if (/<(p|h[1-6]|ul|ol|blockquote|br|strong|em|u|s|a|img)\b/i.test(value)) return value;
   return value
     .split(/\n\s*\n/)
     .map((p) => `<p>${escapeHtml(p).replace(/\n/g, "<br>")}</p>`)
@@ -102,9 +112,39 @@ function syncContent(editor: Editor, value: string | null | undefined) {
   if (next !== current) editor.commands.setContent(next, { emitUpdate: false });
 }
 
-export function RichTextEditor({ value, onChange, placeholder, disabled, maxChars }: Props) {
+export function RichTextEditor({ value, onChange, placeholder, disabled, maxChars, uploads, minHeight }: Props) {
+  const { message } = App.useApp();
   const valueRef = useRef(value);
   valueRef.current = value;
+  const [busy, setBusy] = useState(0);
+  const imageInput = useRef<HTMLInputElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const editorRef = useRef<Editor | null>(null);
+
+  async function insertFiles(files: File[]) {
+    const e = editorRef.current;
+    if (!e || !files.length) return;
+    for (const file of files) {
+      setBusy((n) => n + 1);
+      try {
+        if (IMAGE_TYPES.includes(file.type)) {
+          const img = await uploadImage(file, "gallery");
+          e.chain().focus().setImage({ src: img.url, alt: file.name.replace(/\.[^.]+$/, "") }).run();
+        } else {
+          const f = await uploadFile(file);
+          e.chain()
+            .focus()
+            .insertContent({ type: "paragraph", content: [{ type: "text", text: f.name, marks: [{ type: "link", attrs: { href: f.url } }] }] })
+            .run();
+        }
+      } catch (err) {
+        message.error(`${file.name}: ${err instanceof Error ? err.message : "не удалось загрузить"}`);
+      } finally {
+        setBusy((n) => n - 1);
+      }
+    }
+  }
+
   const editor = useEditor({
     extensions: [
       StarterKit.configure({
@@ -114,7 +154,25 @@ export function RichTextEditor({ value, onChange, placeholder, disabled, maxChar
         link: { openOnClick: false, autolink: true, defaultProtocol: "https", HTMLAttributes: { rel: "noopener noreferrer", target: "_blank" } },
       }),
       Placeholder.configure({ placeholder: placeholder ?? "" }),
+      Image.configure({ inline: false, allowBase64: false }),
     ],
+    editorProps: uploads
+      ? {
+          handlePaste: (_view, event) => {
+            const files = Array.from(event.clipboardData?.files ?? []);
+            if (!files.length) return false;
+            void insertFiles(files);
+            return true;
+          },
+          handleDrop: (_view, event) => {
+            const files = Array.from((event as DragEvent).dataTransfer?.files ?? []);
+            if (!files.length) return false;
+            event.preventDefault();
+            void insertFiles(files);
+            return true;
+          },
+        }
+      : undefined,
     content: toEditorHtml(valueRef.current),
     editable: !disabled,
     onCreate: ({ editor: e }) => syncContent(e, valueRef.current),
@@ -151,6 +209,7 @@ export function RichTextEditor({ value, onChange, placeholder, disabled, maxChar
         : null,
   });
 
+  editorRef.current = editor;
   if (!editor || !state) return null;
   const c = () => editor.chain().focus();
 
@@ -193,6 +252,39 @@ export function RichTextEditor({ value, onChange, placeholder, disabled, maxChar
           <ToolButton title="Разделитель" onClick={() => c().setHorizontalRule().run()}>
             <b>—</b>
           </ToolButton>
+          {uploads && (
+            <>
+              <span className="rte-sep" />
+              <ToolButton title="Вставить картинку (JPG, PNG, WebP, GIF)" disabled={busy > 0} onClick={() => imageInput.current?.click()}>
+                {busy > 0 ? <LoadingOutlined /> : <PictureOutlined />}
+              </ToolButton>
+              <ToolButton title="Прикрепить файл (PDF, Word, Excel)" disabled={busy > 0} onClick={() => fileInput.current?.click()}>
+                <PaperClipOutlined />
+              </ToolButton>
+              <input
+                ref={imageInput}
+                type="file"
+                accept={IMAGE_TYPES.join(",")}
+                multiple
+                hidden
+                onChange={(ev) => {
+                  void insertFiles(Array.from(ev.target.files ?? []));
+                  ev.target.value = "";
+                }}
+              />
+              <input
+                ref={fileInput}
+                type="file"
+                accept={FILE_ACCEPT}
+                multiple
+                hidden
+                onChange={(ev) => {
+                  void insertFiles(Array.from(ev.target.files ?? []));
+                  ev.target.value = "";
+                }}
+              />
+            </>
+          )}
           <span className="rte-sep" />
           <ToolButton title="Убрать форматирование" onClick={() => c().unsetAllMarks().clearNodes().run()}>
             <ClearOutlined />
@@ -205,7 +297,7 @@ export function RichTextEditor({ value, onChange, placeholder, disabled, maxChar
           </ToolButton>
         </div>
       )}
-      <div className="rte-content">
+      <div className="rte-content" style={minHeight ? ({ "--rte-min": `${minHeight}px` } as React.CSSProperties) : undefined}>
         <EditorContent editor={editor} />
       </div>
       <div className="rte-footer" style={maxChars && state.chars > maxChars ? { color: "#d4380d" } : undefined}>

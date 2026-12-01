@@ -113,7 +113,7 @@ export async function newsItemView(ctx: SiteCtx, slug: string): Promise<View | n
               {n.excerpt ? <p className="lead">{n.excerpt}</p> : null}
             </div>
             {n.coverUrl && images ? <div className="article-cover" style={bg(n.coverUrl)} role="img" aria-label={n.title} /> : null}
-            {n.body ? <div className="prose" dangerouslySetInnerHTML={{ __html: n.body }} /> : null}
+            {n.body ? <div className="prose rich" dangerouslySetInnerHTML={{ __html: n.body }} /> : null}
             {n.images.length && images ? (
               <div className="gallery" style={{ marginTop: 28 }}>
                 {n.images.map((im, i) => (

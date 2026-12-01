@@ -91,6 +91,7 @@ export function createApp() {
 
   app.use("/api", api);
   app.use("/uploads/images", express.static(path.join(config.UPLOADS_DIR, "images"), { maxAge: "30d", immutable: true, index: false }));
+  app.use("/uploads/files", express.static(path.join(config.UPLOADS_DIR, "files"), { maxAge: "30d", immutable: true, index: false, setHeaders: (res) => res.setHeader("X-Content-Type-Options", "nosniff") }));
   app.use("/files", publicFilesRouter);
   app.use("/assets", express.static(publicDir, { maxAge: config.isProd ? "7d" : 0, index: false }));
   if (existsSync(adminDir)) {

@@ -25,6 +25,7 @@ import {
   Typography,
 } from "antd";
 import { ArrowLeftOutlined, DeleteOutlined, MoreOutlined, PlusOutlined, ExportOutlined } from "@ant-design/icons";
+import { RichTextEditor } from "../../components/RichTextEditor";
 import { api, ApiError } from "../../api/client";
 import { applyFieldErrors } from "../../api/forms";
 import { dictionaryOptions, useDictionary } from "../../api/dictionaries";
@@ -378,8 +379,12 @@ export function EventFormPage() {
         </Section>
 
         <Section title="О мероприятии">
-          <Form.Item label="Описание" name="description">
-            <TextArea autoSize={{ minRows: 5, maxRows: 20 }} maxLength={20000} showCount />
+          <Form.Item
+            label="Описание"
+            name="description"
+            extra="Текст можно оформлять; кнопками на панели вставляются картинки (JPG, PNG, WebP, GIF) и файлы (PDF, Word, Excel). Картинку можно и просто перетащить или вставить из буфера обмена."
+          >
+            <RichTextEditor uploads maxChars={20000} placeholder="Расскажите о мероприятии" />
           </Form.Item>
           <Row gutter={16}>
             <Col xs={24} md={12}>
@@ -388,8 +393,8 @@ export function EventFormPage() {
               </Form.Item>
             </Col>
           </Row>
-          <Form.Item label="Организаторы" name="organizers">
-            <TextArea autoSize={{ minRows: 2, maxRows: 6 }} maxLength={2000} placeholder="Например, Российское кардиологическое общество" />
+          <Form.Item label="Организаторы" name="organizers" extra="Можно вставить логотипы и файлы — так же, как в описании.">
+            <RichTextEditor uploads maxChars={5000} minHeight={110} placeholder="Например, Российское кардиологическое общество" />
           </Form.Item>
           <Typography.Text strong>Ключевые факты</Typography.Text>
           <Typography.Paragraph type="secondary">Крупные цифры на странице: «1200 — участников», «40 — докладов».</Typography.Paragraph>

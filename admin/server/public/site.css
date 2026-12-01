@@ -339,6 +339,11 @@ a.partner:hover{border-color:var(--mint);color:var(--ink)}
 .fact b{text-align:right}
 .orgs{margin-top:14px;padding-top:14px;border-top:1px solid var(--mint-mid);font-size:.94rem}
 .orgs span{display:block;font-size:.76rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700;margin-bottom:4px}
+.orgs .rich p{margin:0 0 6px}.orgs .rich p:last-child{margin:0}
+.rich img{display:block;max-width:100%;height:auto;border-radius:var(--r-sm);margin:12px 0}
+.orgs .rich img{max-height:90px;width:auto;margin:6px 0;border-radius:0}
+.rich a[href*="/uploads/files/"],.rich a[href*="blob.vercel-storage.com/files/"]{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;margin:2px 0;border:1px solid var(--line);border-radius:12px;background:#fff;text-decoration:none;font-weight:600}
+.rich a[href*="/uploads/files/"]::before,.rich a[href*="blob.vercel-storage.com/files/"]::before{content:"";width:18px;height:18px;flex:none;background:var(--primary);-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 2v6h6M12 18v-6M9 15l3 3 3-3'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpath d='M14 2v6h6M12 18v-6M9 15l3 3 3-3'/%3E%3C/svg%3E") center/contain no-repeat}
 .dirs{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .dirs span{border:1px solid var(--line);border-radius:100px;padding:8px 14px;font-size:.88rem;font-weight:600}
 

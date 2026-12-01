@@ -1,7 +1,8 @@
 import { config } from "../../config.js";
 import { loadPublicEvent, type PublicEvent } from "../../routes/publicEvents.js";
 import type { SiteCtx } from "../context.js";
-import { dateRange, dayLabel, formatLabels, lines, modeLabels, num, paragraphs, participationLabels, partnerLevelLabels, plural, rub, speakerRoleLabels, truncate } from "../format.js";
+import { dateRange, dayLabel, formatLabels, lines, modeLabels, num, paragraphs, participationLabels, partnerLevelLabels, plural, rub, speakerRoleLabels, stripHtml, truncate } from "../format.js";
+import { sanitizeRichText } from "../../lib/richText.js";
 import { CoverIllustration, Icon } from "../icons.js";
 import { titleOf, type View } from "../render.js";
 import { bg, ConsentCheck, Crumbs, crumbsLd, DocItem, EventCard, Field, PartnerTile, Stats } from "../ui.js";
@@ -324,7 +325,7 @@ function eventLd(ctx: SiteCtx, e: Ev) {
     "@context": "https://schema.org",
     "@type": "Event",
     name: e.title,
-    description: e.description ? truncate(e.description, 300) : (e.subtitle ?? undefined),
+    description: e.description ? truncate(stripHtml(e.description), 300) : (e.subtitle ?? undefined),
     startDate: e.startDate,
     endDate: e.endDate,
     eventStatus: "https://schema.org/EventScheduled",
@@ -396,7 +397,7 @@ export async function eventView(ctx: SiteCtx, slug: string): Promise<View | null
   return {
     meta: {
       title: e.seoTitle ?? titleOf(ctx, `${e.title} — ${dateRange(e.startDate, e.endDate, e.dateUnknown)}${e.city ? `, ${e.city}` : ""}`),
-      description: e.seoDescription ?? truncate(e.subtitle ?? e.description ?? `${formatLabels[e.format]} ${dateRange(e.startDate, e.endDate, e.dateUnknown)}${e.city ? `, ${e.city}` : ""}. Программа, спикеры, регистрация.`, 200),
+      description: e.seoDescription ?? truncate(e.subtitle ?? (e.description ? stripHtml(e.description) : null) ?? `${formatLabels[e.format]} ${dateRange(e.startDate, e.endDate, e.dateUnknown)}${e.city ? `, ${e.city}` : ""}. Программа, спикеры, регистрация.`, 200),
       image: e.coverUrl,
       canonical: `/events/${e.slug}`,
       jsonLd: [...(e.dateUnknown ? [] : [eventLd(ctx, e)]), crumbsLd(ctx, [{ href: "/events", label: "Мероприятия" }, { href: `/events/${e.slug}`, label: e.title }])],
@@ -501,13 +502,7 @@ export async function eventView(ctx: SiteCtx, slug: string): Promise<View | null
               <div>
                 <span className="eyebrow">О мероприятии</span>
                 <h2 style={{ margin: "14px 0 18px" }}>{e.subtitle ? "О мероприятии" : e.title}</h2>
-                <div className="prose">
-                  {paragraphs(e.description).map((p, i) => (
-                    <p key={i} style={{ whiteSpace: "pre-line" }}>
-                      {p}
-                    </p>
-                  ))}
-                </div>
+                {e.description ? <div className="prose rich" dangerouslySetInnerHTML={{ __html: sanitizeRichText(e.description) }} /> : null}
                 {e.directions.length ? (
                   <div className="dirs">
                     {e.directions.map((d) => (
@@ -527,9 +522,7 @@ export async function eventView(ctx: SiteCtx, slug: string): Promise<View | null
                 {e.organizers ? (
                   <div className="orgs">
                     <span>Организаторы</span>
-                    {lines(e.organizers).map((l, i) => (
-                      <div key={i}>{l}</div>
-                    ))}
+                    <div className="rich" dangerouslySetInnerHTML={{ __html: sanitizeRichText(e.organizers) }} />
                   </div>
                 ) : null}
               </aside>

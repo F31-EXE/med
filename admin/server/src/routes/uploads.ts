@@ -6,10 +6,12 @@ import sharp from "sharp";
 import { requireRole } from "../middleware/auth.js";
 import { HttpError } from "../middleware/error.js";
 import { saveFile } from "../lib/storage.js";
+import { decodeFileName, detectDocument, MAX_DOCUMENT_SIZE } from "../lib/documents.js";
+import { slugify } from "../lib/slug.js";
 
 export const uploadsRouter = Router();
 
-const allowed = new Set(["image/jpeg", "image/png", "image/webp"]);
+const allowed = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif", "image/tiff"]);
 const SVG = "image/svg+xml";
 
 const upload = multer({
@@ -18,7 +20,7 @@ const upload = multer({
   fileFilter: (req, file, cb) => {
     const logo = req.query.preset === "logo";
     if (allowed.has(file.mimetype) || (logo && file.mimetype === SVG)) cb(null, true);
-    else cb(new HttpError(400, logo ? "Загрузите логотип в формате SVG, PNG, JPG или WebP" : "Загрузите изображение в формате JPG, PNG или WebP"));
+    else cb(new HttpError(400, logo ? "Загрузите логотип в формате SVG, PNG, JPG или WebP" : "Загрузите изображение в формате JPG, PNG, WebP, GIF, AVIF или TIFF"));
   },
 });
 
@@ -66,4 +68,25 @@ uploadsRouter.post("/image", requireRole("ADMIN", "EDITOR"), (req, res, next) =>
   const base = `${dir.split(path.sep).join("/")}/${name}`;
   const [url, thumbUrl] = await Promise.all([saveFile(`${base}.webp`, full, "image/webp"), saveFile(`${base}-thumb.webp`, thumb, "image/webp")]);
   res.status(201).json({ url, thumbUrl });
+});
+
+const fileUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: MAX_DOCUMENT_SIZE, files: 1 } });
+
+uploadsRouter.post("/file", requireRole("ADMIN", "EDITOR"), (req, res, next) => {
+  fileUpload.single("file")(req, res, (err: unknown) => {
+    if (err instanceof multer.MulterError) {
+      return next(new HttpError(400, err.code === "LIMIT_FILE_SIZE" ? "Файл больше 20 МБ" : "Не удалось загрузить файл"));
+    }
+    if (err) return next(err);
+    next();
+  });
+}, async (req, res) => {
+  if (!req.file) throw new HttpError(400, "Выберите файл");
+  const original = decodeFileName(req.file.originalname);
+  const { extension, mimeType } = detectDocument(original, req.file.buffer);
+  const now = new Date();
+  const base = slugify(path.basename(original, path.extname(original))).slice(0, 80) || "file";
+  const key = `files/${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, "0")}/${randomBytes(6).toString("base64url")}/${base}.${extension}`;
+  const url = await saveFile(key, req.file.buffer, mimeType);
+  res.status(201).json({ url, name: original, extension, size: req.file.size });
 });

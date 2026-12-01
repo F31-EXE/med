@@ -35,7 +35,7 @@ export async function searchView(ctx: SiteCtx, req: Request): Promise<View> {
         kind: `${formatLabels[e.format]} · ${dateRange(formatDateOnly(e.startDate), formatDateOnly(e.endDate), e.dateUnknown)}${e.city ? `, ${e.city.name}` : ""}`,
         title: e.title,
         href: `/events/${e.slug}`,
-        text: truncate(e.subtitle ?? e.description ?? "", 180),
+        text: truncate(e.subtitle ?? stripHtml(e.description ?? ""), 180),
       })),
       ...news.map((n) => ({ kind: "Новость", title: n.title, href: `/news/${n.slug}`, text: truncate(n.excerpt ?? stripHtml(n.body ?? ""), 180) })),
       ...pages

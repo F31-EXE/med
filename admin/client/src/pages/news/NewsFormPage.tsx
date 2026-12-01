@@ -252,7 +252,7 @@ export function NewsFormPage() {
             <Input.TextArea autoSize={{ minRows: 2, maxRows: 4 }} maxLength={400} showCount />
           </Form.Item>
           <Form.Item label="Текст новости" name="body" extra="Заголовки, выделение, списки, цитаты и ссылки — на панели над текстом. Текст из Word вставляется с форматированием.">
-            <RichTextEditor placeholder="Начните писать текст новости…" maxChars={50000} />
+            <RichTextEditor uploads placeholder="Начните писать текст новости…" maxChars={50000} />
           </Form.Item>
           <Row gutter={16}>
             <Col xs={24} md={12}>

@@ -2,8 +2,9 @@ import sanitizeHtml from "sanitize-html";
 import { z } from "zod";
 
 const options: sanitizeHtml.IOptions = {
-  allowedTags: ["p", "br", "h1", "h2", "h3", "h4", "h5", "h6", "strong", "b", "em", "i", "u", "s", "a", "ul", "ol", "li", "blockquote", "hr"],
-  allowedAttributes: { a: ["href", "target", "rel"] },
+  allowedTags: ["p", "br", "h1", "h2", "h3", "h4", "h5", "h6", "strong", "b", "em", "i", "u", "s", "a", "ul", "ol", "li", "blockquote", "hr", "img"],
+  allowedAttributes: { a: ["href", "target", "rel"], img: ["src", "alt"] },
+  exclusiveFilter: (frame) => frame.tag === "img" && !/^(\/uploads\/images\/|https:\/\/[a-z0-9]+\.public\.blob\.vercel-storage\.com\/)/.test(frame.attribs.src ?? ""),
   allowedSchemes: ["http", "https", "mailto", "tel"],
   allowProtocolRelative: false,
   transformTags: {
@@ -51,5 +52,5 @@ export const richText = (maxChars: number) =>
       const clean = sanitizeRichText(v);
       const length = plainTextLength(clean);
       if (length > maxChars) ctx.addIssue({ code: "custom", message: `Не длиннее ${maxChars} знаков` });
-      return length === 0 ? null : clean;
+      return length === 0 && !/<img\b/i.test(clean) ? null : clean;
     });
