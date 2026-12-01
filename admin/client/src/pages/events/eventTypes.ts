@@ -42,6 +42,8 @@ export type EventListItem = {
   updatedAt: string;
 };
 
+export type Organizer = { name: string; url: string | null; logoUrl: string | null; logoThumbUrl: string | null };
+
 export type Tariff = {
   id?: string;
   name: string;
@@ -58,6 +60,7 @@ export type EventDetail = EventListItem & {
   description: string | null;
   keyFacts: { value: string; label: string }[];
   organizers: string | null;
+  organizerList: Organizer[];
   venueAddress: string | null;
   venueHowToGet: string | null;
   venueParking: string | null;

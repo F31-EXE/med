@@ -117,6 +117,7 @@ model Event {
   description           String?
   keyFacts              Json                  @default("[]")
   organizers            String?
+  organizerList         Json                  @default("[]")
   venueName             String?
   venueAddress          String?
   venueHowToGet         String?

@@ -67,6 +67,22 @@ const eventSchema = z
       .max(8)
       .default([]),
     organizers: richText(5000),
+    organizerList: z
+      .array(
+        z.object({
+          name: z.string().trim().min(1, "Введите название организатора").max(200),
+          url: z
+            .string()
+            .trim()
+            .max(500)
+            .nullish()
+            .transform((v) => (v ? (/^https?:\/\//i.test(v) ? v : `https://${v}`) : null)),
+          logoUrl: uploadUrl,
+          logoThumbUrl: uploadUrl,
+        }),
+      )
+      .max(40, "Не больше 40 организаторов")
+      .default([]),
     venueName: text(200),
     venueAddress: text(300),
     venueHowToGet: text(2000),
@@ -345,6 +361,7 @@ eventsRouter.post("/:id/copy", async (req, res) => {
     createdById: _by,
     status: _s,
     keyFacts,
+    organizerList,
     registrationFields,
     resultsText: _rt,
     resultsFacts: _rf,
@@ -366,6 +383,7 @@ eventsRouter.post("/:id/copy", async (req, res) => {
       title,
       slug,
       keyFacts: keyFacts ?? [],
+      organizerList: organizerList ?? [],
       registrationFields: registrationFields ?? {},
       status: "DRAFT",
       createdById: req.user!.id,

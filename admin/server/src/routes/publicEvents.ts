@@ -92,6 +92,7 @@ export async function loadPublicEvent(slug: string) {
       description: e.description,
       keyFacts: e.keyFacts,
       organizers: e.organizers,
+      organizerList: (Array.isArray(e.organizerList) ? e.organizerList : []) as { name: string; url: string | null; logoUrl: string | null; logoThumbUrl: string | null }[],
       coverUrl: e.coverUrl,
       venue: {
         name: e.venueName,

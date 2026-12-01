@@ -375,7 +375,7 @@ export async function eventView(ctx: SiteCtx, slug: string): Promise<View | null
   );
 
   const sections = [
-    { id: "about", label: "О мероприятии", on: !!(e.description || keyFacts.length || e.directions.length) },
+    { id: "about", label: "О мероприятии", on: !!(e.description || keyFacts.length || e.directions.length || e.organizerList.length || e.organizers) },
     { id: "program", label: "Программа", on: e.program.some((d) => d.sessions.length) },
     { id: "speakers", label: "Спикеры", on: e.speakers.length > 0 },
     { id: "venue", label: "Площадка", on: hasVenue },
@@ -498,10 +498,20 @@ export async function eventView(ctx: SiteCtx, slug: string): Promise<View | null
 
         {sections.some((s) => s.id === "about") ? (
           <section className="ev-sec" id="about">
-            <div className="wrap ev-about">
-              <div>
-                <span className="eyebrow">О мероприятии</span>
-                <h2 style={{ margin: "14px 0 18px" }}>{e.subtitle ? "О мероприятии" : e.title}</h2>
+            <div className="wrap">
+              <span className="eyebrow">О мероприятии</span>
+              <h2 style={{ margin: "14px 0 22px" }}>{e.subtitle ? "О мероприятии" : e.title}</h2>
+              {facts.length ? (
+                <div className="facts-row" role="list" aria-label="Ключевые факты">
+                  {facts.map((f, i) => (
+                    <div className="fact-card" role="listitem" key={i}>
+                      <span>{f.label}</span>
+                      <b>{f.value}</b>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+              <div className="ev-desc">
                 {e.description ? <div className="prose rich" dangerouslySetInnerHTML={{ __html: sanitizeRichText(e.description) }} /> : null}
                 {e.directions.length ? (
                   <div className="dirs">
@@ -511,21 +521,20 @@ export async function eventView(ctx: SiteCtx, slug: string): Promise<View | null
                   </div>
                 ) : null}
               </div>
-              <aside className="facts">
-                <h3>Ключевые факты</h3>
-                {facts.map((f, i) => (
-                  <div className="fact" key={i}>
-                    <span>{f.label}</span>
-                    <b>{f.value}</b>
-                  </div>
-                ))}
-                {e.organizers ? (
-                  <div className="orgs">
-                    <span>Организаторы</span>
-                    <div className="rich" dangerouslySetInnerHTML={{ __html: sanitizeRichText(e.organizers) }} />
-                  </div>
-                ) : null}
-              </aside>
+              {e.organizerList.length || e.organizers ? (
+                <div className="ptier ev-orgs">
+                  <span>Организаторы</span>
+                  {e.organizerList.length ? (
+                    <div className="partners">
+                      {e.organizerList.map((o, i) => (
+                        <PartnerTile key={i} p={{ name: o.name, url: o.url, logoThumbUrl: o.logoThumbUrl }} caption />
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="prose rich" dangerouslySetInnerHTML={{ __html: sanitizeRichText(e.organizers ?? "") }} />
+                  )}
+                </div>
+              ) : null}
             </div>
           </section>
         ) : null}

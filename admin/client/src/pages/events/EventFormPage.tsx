@@ -46,12 +46,16 @@ type FormValues = Omit<
   dates: [Dayjs, Dayjs];
   registrationDeadline: Dayjs | null;
   cover: UploadedImage | null;
+  orgs: OrganizerRow[];
 };
+
+type OrganizerRow = { name: string; url: string | null; logo: UploadedImage | null };
 
 const emptyValues: Partial<FormValues> = {
   attendanceMode: "OFFLINE",
   directionIds: [],
   keyFacts: [],
+  orgs: [],
   tariffs: [],
   registrationEnabled: true,
   showRegistrationCount: false,
@@ -65,13 +69,23 @@ function toForm(e: EventDetail): FormValues {
     dates: [dayjs(e.startDate), dayjs(e.endDate)],
     registrationDeadline: e.registrationDeadline ? dayjs(e.registrationDeadline) : null,
     cover: e.coverUrl && e.coverThumbUrl ? { url: e.coverUrl, thumbUrl: e.coverThumbUrl } : null,
+    orgs: e.organizerList?.length
+      ? e.organizerList.map((o) => ({ name: o.name, url: o.url, logo: o.logoUrl && o.logoThumbUrl ? { url: o.logoUrl, thumbUrl: o.logoThumbUrl } : null }))
+      : (e.organizers ?? "")
+          .replace(/<[^>]+>/g, "\n")
+          .split("\n")
+          .map((name) => name.trim())
+          .filter(Boolean)
+          .map((name) => ({ name, url: null, logo: null })),
   };
 }
 
 function toApi(v: FormValues) {
-  const { dates, registrationDeadline, cover, ...rest } = v;
+  const { dates, registrationDeadline, cover, orgs, ...rest } = v;
   return {
     ...rest,
+    organizers: null,
+    organizerList: (orgs ?? []).map((o) => ({ name: o.name, url: o.url || null, logoUrl: o.logo?.url ?? null, logoThumbUrl: o.logo?.thumbUrl ?? null })),
     coverUrl: cover?.url ?? null,
     coverThumbUrl: cover?.thumbUrl ?? null,
     slug: rest.slug || null,
@@ -393,9 +407,53 @@ export function EventFormPage() {
               </Form.Item>
             </Col>
           </Row>
-          <Form.Item label="Организаторы" name="organizers" extra="Можно вставить логотипы и файлы — так же, как в описании.">
-            <RichTextEditor uploads maxChars={5000} minHeight={110} placeholder="Например, Российское кардиологическое общество" />
-          </Form.Item>
+          <Typography.Text strong>Организаторы</Typography.Text>
+          <Typography.Paragraph type="secondary">На странице выводятся плитками, как партнёры: логотип или фото и название под ним. Порядок — как в списке.</Typography.Paragraph>
+          <Form.List name="orgs">
+            {(fields, { add, remove, move }) => (
+              <div style={{ marginBottom: 24 }}>
+                {fields.map((field, index) => (
+                  <Card
+                    key={field.key}
+                    size="small"
+                    type="inner"
+                    title={`Организатор ${index + 1}`}
+                    style={{ marginBottom: 12 }}
+                    extra={
+                      <Space size={4}>
+                        <Button size="small" type="text" disabled={index === 0} onClick={() => move(index, index - 1)} aria-label="Выше">
+                          ↑
+                        </Button>
+                        <Button size="small" type="text" disabled={index === fields.length - 1} onClick={() => move(index, index + 1)} aria-label="Ниже">
+                          ↓
+                        </Button>
+                        <Button size="small" type="text" danger icon={<DeleteOutlined />} onClick={() => remove(field.name)} aria-label="Удалить организатора" />
+                      </Space>
+                    }
+                  >
+                    <Flex gap={16} wrap align="flex-start">
+                      <Form.Item name={[field.name, "logo"]} label="Логотип или фото" style={{ marginBottom: 0 }}>
+                        <ImageUpload preset="logo" accept="image/jpeg,image/png,image/webp,image/svg+xml,image/gif" />
+                      </Form.Item>
+                      <div style={{ flex: "1 1 260px", minWidth: 0 }}>
+                        <Form.Item name={[field.name, "name"]} label="Название" rules={[{ required: true, whitespace: true, message: "Введите название" }]}>
+                          <Input maxLength={200} placeholder="Например, Министерство здравоохранения Свердловской области" />
+                        </Form.Item>
+                        <Form.Item name={[field.name, "url"]} label="Сайт" style={{ marginBottom: 0 }}>
+                          <Input maxLength={500} placeholder="https://…" />
+                        </Form.Item>
+                      </div>
+                    </Flex>
+                  </Card>
+                ))}
+                {fields.length < 40 && (
+                  <Button icon={<PlusOutlined />} onClick={() => add({ name: "", url: null, logo: null })}>
+                    Добавить организатора
+                  </Button>
+                )}
+              </div>
+            )}
+          </Form.List>
           <Typography.Text strong>Ключевые факты</Typography.Text>
           <Typography.Paragraph type="secondary">Крупные цифры на странице: «1200 — участников», «40 — докладов».</Typography.Paragraph>
           <Form.List name="keyFacts">

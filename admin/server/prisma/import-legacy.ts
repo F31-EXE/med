@@ -207,7 +207,7 @@ for (const e of data.events) {
       expectedParticipants: e.expectedParticipants ?? null,
       description: e.description ?? null,
       keyFacts: e.keyFacts ?? [],
-      organizers: e.organizers ?? null,
+      organizerList: (e.organizers ?? "").split("\n").map((name) => name.trim()).filter(Boolean).map((name) => ({ name, url: null, logoUrl: null, logoThumbUrl: null })),
       venueName: e.venueName ?? null,
       venueAddress: e.venueAddress ?? null,
       venueHowToGet: e.venueHowToGet ?? null,

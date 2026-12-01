@@ -204,6 +204,16 @@ html:has(.burger[open]){overflow:hidden}
 .partner{background:#fff;border:1px solid var(--line);border-radius:var(--r);min-height:96px;display:grid;place-items:center;padding:14px 18px;color:var(--muted);font-weight:800;text-align:center;line-height:1.25}
 a.partner:hover{border-color:var(--mint);color:var(--ink)}
 .partner img{max-height:60px;width:auto;object-fit:contain}
+.partner-cap{display:flex;flex-direction:column;justify-content:center;gap:10px}
+.partner-cap span{font-size:.86rem}
+.facts-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0 0 32px}
+.fact-card{background:var(--mint-soft);border-radius:var(--r);padding:18px 20px;display:flex;flex-direction:column;gap:6px}
+.fact-card:nth-child(4n+2){background:var(--sky-soft)}.fact-card:nth-child(4n+3){background:var(--peach-soft)}.fact-card:nth-child(4n+4){background:var(--lav-soft)}
+.fact-card span{font-size:.76rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.fact-card b{font-family:var(--font-head);font-size:1.2rem;line-height:1.25;color:var(--ink)}
+.ev-desc{width:100%}
+.ev-orgs{margin-top:36px}
+.ev-orgs .partners{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
 
 .cta{border-radius:var(--r-lg);background:var(--mint);color:#fff;padding:36px 24px;display:grid;gap:30px;position:relative;overflow:hidden}
 .cta .blob{background:rgba(255,255,255,.1)}
@@ -565,7 +575,7 @@ html.a11y.ls-1 body{letter-spacing:.06em}
 html.a11y.ls-2 body{letter-spacing:.12em}
 html.a11y *{box-shadow:none!important;text-shadow:none!important}
 html.a11y .blob,html.a11y .hero-photo,html.a11y .ill,html.a11y .cover-ill,html.a11y .bubble{display:none!important}
-html.a11y .hero-box,html.a11y .cta,html.a11y .regbox,html.a11y .ev-hero,html.a11y .section-soft,html.a11y .section-mint,html.a11y .stat,html.a11y .facts{background:var(--a-bg)!important}
+html.a11y .hero-box,html.a11y .cta,html.a11y .regbox,html.a11y .ev-hero,html.a11y .section-soft,html.a11y .section-mint,html.a11y .stat,html.a11y .facts,html.a11y .fact-card{background:var(--a-bg)!important}
 html.a11y{--a-bg:#fff;--a-fg:#000;--a-link:#0033A0}
 html.a11y.sch-wb{--a-bg:#000;--a-fg:#fff;--a-link:#FFE600}
 html.a11y.sch-blue{--a-bg:#9DD1FF;--a-fg:#063462;--a-link:#063462}
@@ -608,3 +618,4 @@ html.a11y .step .circ svg{display:none}
 html.a11y .step .circ b{position:static;width:auto;height:auto;border:0;background:transparent!important;font-size:1.7rem}
 html.a11y .spk .ph:not([style*="url("]),html.a11y .avatar{border:1.5px solid var(--a-fg)}
 html.a11y .spk .ph:not([style*="url("]){aspect-ratio:auto;min-height:130px;padding-top:30px}
+@media (max-width:560px){.facts-row{grid-template-columns:1fr 1fr;gap:10px}.fact-card{padding:14px 16px}.fact-card b{font-size:1.02rem}}

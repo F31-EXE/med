@@ -365,7 +365,7 @@ for (const [i, e] of eventSeeds.entries()) {
             { value: "60", label: "Стендов на выставке" },
           ]
         : [],
-      organizers: isFlagship ? "Региональная ассоциация кардиологов\nМинистерство здравоохранения области" : "Media Expo Group",
+      organizerList: (isFlagship ? ["Региональная ассоциация кардиологов", "Министерство здравоохранения области"] : ["Media Expo Group"]).map((name) => ({ name, url: null, logoUrl: null, logoThumbUrl: null })),
       venueName: e.venue?.name ?? null,
       venueAddress: e.venue?.address ?? null,
       venueHowToGet: e.venue?.how ?? null,

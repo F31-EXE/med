@@ -156,9 +156,20 @@ export function Reviews({ items }: { items: Review[] }) {
 
 export type PartnerData = { name: string; url: string | null; logoThumbUrl: string | null };
 
-export function PartnerTile({ p }: { p: PartnerData }) {
-  const cls = "partner";
-  const inner = p.logoThumbUrl ? <img src={p.logoThumbUrl} alt={p.name} loading="lazy" /> : <span>{p.name}</span>;
+export function PartnerTile({ p, caption }: { p: PartnerData; caption?: boolean }) {
+  const cls = caption && p.logoThumbUrl ? "partner partner-cap" : "partner";
+  const inner = p.logoThumbUrl ? (
+    caption ? (
+      <>
+        <img src={p.logoThumbUrl} alt="" loading="lazy" />
+        <span>{p.name}</span>
+      </>
+    ) : (
+      <img src={p.logoThumbUrl} alt={p.name} loading="lazy" />
+    )
+  ) : (
+    <span>{p.name}</span>
+  );
   return p.url ? (
     <a className={cls} href={p.url} target="_blank" rel="noopener" title={p.name}>
       {inner}
